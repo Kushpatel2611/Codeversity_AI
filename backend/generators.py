@@ -18,6 +18,12 @@ def generate_brand_image(brand_name: str, tagline: str = "", theme: str = "blue"
         "orange": ((60, 20, 0), (253, 126, 20)),  # Dark Orange to Orange
     }
     
+    # Deterministic Seeding via Local Random Instance
+    import hashlib
+    seed_input = f"{brand_name}:{tagline}:{theme}"
+    seed_val = int(hashlib.sha256(seed_input.encode('utf-8')).hexdigest(), 16)
+    rng = random.Random(seed_val)
+    
     # Pick a random theme if not specified or invalid, else map generic color to theme
     start_color, end_color = themes.get(theme, themes["blue"])
 
@@ -35,9 +41,9 @@ def generate_brand_image(brand_name: str, tagline: str = "", theme: str = "blue"
 
     # Draw Abstract Shapes (Circles) for "Modern" look
     for _ in range(3):
-        x = random.randint(0, width)
-        y = random.randint(0, height)
-        r = random.randint(100, 400)
+        x = rng.randint(0, width)
+        y = rng.randint(0, height)
+        r = rng.randint(100, 400)
         shape_color = (255, 255, 255, 30) # Translucent white
         draw.ellipse((x-r, y-r, x+r, y+r), fill=shape_color)
 

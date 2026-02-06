@@ -4,9 +4,50 @@ const API_BASE_URL = 'http://localhost:8000';
 
 export interface BrandData {
     brand_name: string;
-    summary: string;
-    key_offerings: string[];
+    primary_color: string;
+    secondary_color: string;
+    tone: string[];
+    audience: string;
+    products: string[];
+    keywords: string[];
 }
+
+export interface CopyResponse {
+    caption: string;
+    hashtags: string[];
+    cta: string;
+}
+
+export interface CampaignDay {
+    day: number;
+    angle: string;
+    image_prompt: {
+        positive_prompt: string;
+        resolution: string;
+    };
+    video_config: {
+        video_style: string;
+        duration: number;
+    };
+    copy: CopyResponse;
+}
+
+export interface CampaignResponse {
+    brand_data: BrandData;
+    calendar: CampaignDay[];
+}
+
+export const generateCampaign = async (url: string): Promise<CampaignResponse> => {
+    try {
+        const response = await axios.post(`${API_BASE_URL}/generate-campaign`, { url });
+        return response.data;
+    } catch (error) {
+        if (axios.isAxiosError(error) && error.response) {
+            throw new Error(error.response.data.detail || "Failed to generate campaign");
+        }
+        throw new Error("Network error or server unavailable");
+    }
+};
 
 export const analyzeUrl = async (url: string): Promise<BrandData> => {
     try {
